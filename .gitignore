@@ -42,3 +42,8 @@ GEMINI.md
 .worktrees/
 .worktrees/
 .worktrees/
+
+# build output
+dist/
+__pycache__/
+*.pyc

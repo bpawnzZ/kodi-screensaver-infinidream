@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<window type="window">
+	<controls>
+		<control type="image">
+			<description>Black background</description>
+			<posx>0</posx>
+			<posy>0</posy>
+			<width>1280</width>
+			<height>720</height>
+			<texture>black.png</texture>
+			<aspectratio>stretch</aspectratio>
+		</control>
+		<control type="videowindow">
+			<description>Dream video</description>
+			<posx>0</posx>
+			<posy>0</posy>
+			<width>1280</width>
+			<height>720</height>
+			<visible>true</visible>
+		</control>
+		<control type="label" id="30001">
+			<description>Status label</description>
+			<posx>140</posx>
+			<posy>600</posy>
+			<width>1000</width>
+			<height>80</height>
+			<font>font13</font>
+			<textcolor>CCFFFFFF</textcolor>
+			<align>center</align>
+			<aligny>center</aligny>
+			<label></label>
+			<visible>!Player.HasVideo</visible>
+		</control>
+	</controls>
+</window>

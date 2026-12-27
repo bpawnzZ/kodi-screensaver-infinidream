@@ -1,0 +1,108 @@
+# Kodi Media Center language file
+# Addon Name: Infinidream Screensaver
+# Addon id: screensaver.infinidream
+msgid ""
+msgstr ""
+"POT-Creation-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Infinidream Screensaver"
+msgstr ""
+
+msgctxt "#30001"
+msgid "Account"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Email address"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Allow NSFW dreams"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Playback and sync"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Sync dreams when the screensaver starts"
+msgstr ""
+
+msgctxt "#30006"
+msgid "Maximum cached dreams"
+msgstr ""
+
+msgctxt "#30007"
+msgid "Cache size limit (MB)"
+msgstr ""
+
+msgctxt "#30008"
+msgid "Shuffle dream order"
+msgstr ""
+
+msgctxt "#30009"
+msgid "Loading dreams..."
+msgstr ""
+
+msgctxt "#30010"
+msgid "No dreams available. Sign in and sync from Programs > Infinidream Screensaver."
+msgstr ""
+
+msgctxt "#30011"
+msgid "Sign in"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Sync now"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Sign out"
+msgstr ""
+
+msgctxt "#30014"
+msgid "Enter your email address"
+msgstr ""
+
+msgctxt "#30015"
+msgid "Enter the verification code sent to your email"
+msgstr ""
+
+msgctxt "#30016"
+msgid "Signed in. Syncing dreams..."
+msgstr ""
+
+msgctxt "#30017"
+msgid "Sync complete: %d downloaded, %d failed"
+msgstr ""
+
+msgctxt "#30018"
+msgid "Sync failed: %s"
+msgstr ""
+
+msgctxt "#30019"
+msgid "Signed out"
+msgstr ""
+
+msgctxt "#30020"
+msgid "Sign-in failed: %s"
+msgstr ""
+
+msgctxt "#30024"
+msgid "Not signed in"
+msgstr ""
+
+msgctxt "#30025"
+msgid "Syncing dreams..."
+msgstr ""
+
+msgctxt "#30027"
+msgid "Signed in"
+msgstr ""
