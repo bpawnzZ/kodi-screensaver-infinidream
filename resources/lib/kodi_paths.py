@@ -66,10 +66,14 @@ def set_setting_string(key, value):
 
 def sync_options():
     """Settings needed by sync/playlist, with safe lower bounds."""
+    from resources.lib.sync import resolve_content
+
+    allow_nsfw, playlist_uuid = resolve_content(get_setting_string("content", "sfw"))
     return {
         "sync_on_start": get_setting_bool("sync_on_start", True),
-        "allow_nsfw": get_setting_bool("allow_nsfw", False),
-        "playlist_uuid": get_setting_string("playlist", "").strip(),
+        "content": get_setting_string("content", "sfw"),
+        "allow_nsfw": allow_nsfw,
+        "playlist_uuid": playlist_uuid,
         "shuffle": get_setting_bool("shuffle", False),
         "max_dreams": max(1, get_setting_int("max_dreams", 8)),
         "max_cache_bytes": max(1, get_setting_int("max_cache_mb", 2000)) * 1024 * 1024,

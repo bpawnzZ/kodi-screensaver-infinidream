@@ -131,3 +131,15 @@ msgctxt "#30033"
 msgid "Playlist UUID (empty = account default playlist)"
 msgstr ""
 
+msgctxt "#30034"
+msgid "Dreams"
+msgstr ""
+
+msgctxt "#30035"
+msgid "SFW (Electric Sheep)"
+msgstr ""
+
+msgctxt "#30036"
+msgid "NSFW"
+msgstr ""
+

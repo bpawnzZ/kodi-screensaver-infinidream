@@ -58,9 +58,12 @@ class ScreensaverWindow(xbmcgui.WindowXML):
             signed_in = InfinidreamApi(
                 FileSessionStore(os.path.join(profile, "session.json"))).signed_in()
             opts = kodi_paths.sync_options()
+            stored = DreamCache(profile).load_playlist() or {}
+            mode_changed = stored.get("content") != opts.get("content")
         except Exception:
-            signed_in, opts = False, {"sync_on_start": False}
-        self._sync_on_start = bool(opts.get("sync_on_start")) and signed_in
+            signed_in, opts, mode_changed = False, {"sync_on_start": False}, False
+        # A SFW <-> NSFW switch always re-syncs so the toggle takes effect at once.
+        self._sync_on_start = signed_in and (bool(opts.get("sync_on_start")) or mode_changed)
         self._set_status(kodi_paths.translate(SYNCING_LABEL if self._sync_on_start else LOADING_LABEL))
         self._monitor = _WakeMonitor(self._on_deactivated)
         self._worker = threading.Thread(target=self._run, name="infinidream-screensaver", daemon=True)

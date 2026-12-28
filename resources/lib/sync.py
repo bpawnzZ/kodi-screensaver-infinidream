@@ -4,6 +4,16 @@ from .api import ApiError, MIN_QUOTA_TO_DOWNLOAD, _norm_uuid, is_uuid
 from .ordering import order_dreams
 
 
+NSFW_PLAYLIST_UUID = "e2c1a582-d846-4ac5-845e-309b3a651d56"
+
+
+def resolve_content(content):
+    """Map the add-on's single SFW/NSFW switch to (allow_nsfw, playlist_uuid)."""
+    if str(content or "").strip().lower() == "nsfw":
+        return True, NSFW_PLAYLIST_UUID
+    return False, ""
+
+
 class SyncResult:
     def __init__(self, downloaded=0, failed=0, playlist_name="", message="ok", pruned=None):
         self.downloaded = downloaded
@@ -73,6 +83,9 @@ def sync(api, cache, max_dreams=8, max_cache_bytes=2_000_000_000, allow_nsfw=Fal
         return SyncResult(message="offline: %s" % err.message)
 
     quota = hello.get("quota") or 0
+    account_nsfw_off = bool(allow_nsfw) and not hello.get("nsfw")
+    if account_nsfw_off:
+        log("NSFW mode selected but the account profile flag is off")
     effective_nsfw = bool(allow_nsfw) and bool(hello.get("nsfw"))
     wanted = _norm_uuid(playlist_uuid) if isinstance(playlist_uuid, str) else ""
     playlist_uuid = wanted or hello.get("currentPlaylistUUID") or ""
@@ -128,6 +141,7 @@ def sync(api, cache, max_dreams=8, max_cache_bytes=2_000_000_000, allow_nsfw=Fal
     stored = dict(playlist)
     stored["contents"] = playable_entries
     stored["allow_nsfw"] = effective_nsfw
+    stored["content"] = "nsfw" if effective_nsfw else "sfw"
     cache.save_playlist(stored)
 
     ordered = order_dreams(playable_entries, set(playable_records), shuffle=False)
@@ -136,8 +150,8 @@ def sync(api, cache, max_dreams=8, max_cache_bytes=2_000_000_000, allow_nsfw=Fal
     pruned = []
     message = "ok"
     if not ordered:
-        message = "no dreams"
-    cached_count = len(cache.cached_dreams())
+        message = "NSFW is off in your infinidream account" if account_nsfw_off else "no dreams"
+    cached_count = sum(1 for uid in playable_records if cache.has_video(uid))
     keep = list(ordered)
     for uid in ordered:
         if cache.has_video(uid):

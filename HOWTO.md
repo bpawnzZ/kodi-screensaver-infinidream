@@ -89,25 +89,24 @@ Configure**:
 | Setting | Default | Notes |
 |---|---|---|
 | Email address | empty | Pre-filled in the sign-in dialog |
-| Playlist UUID | empty | Play this playlist instead of the account default |
-| Allow NSFW dreams | off | Requires your account to allow NSFW too |
+| Dreams | SFW (Electric Sheep) | **SFW** = Electric Sheep generation, **NSFW** = the NSFW playlist |
 | Sync dreams when the screensaver starts | on | Fetches new dreams before playing |
 | Maximum cached dreams | 8 | Dreams kept on disk |
 | Cache size limit (MB) | 2000 | Disk budget; oldest non-playlist dreams are pruned |
 | Shuffle dream order | off | Off keeps the keyframe chain |
 
-## 3b. NSFW dreams
+## 3b. SFW / NSFW toggle
 
-1. On <https://alpha.infinidream.ai> → **Profile** → set **NSFW** to on (account flag).
-2. In the add-on settings → **Allow NSFW dreams** → on.
-3. In the add-on settings → **Playlist UUID** → paste a playlist that actually contains
-   NSFW dreams (the default generation has none). The public **NSFW** playlist is
-   `e2c1a582-d846-4ac5-845e-309b3a651d56`; any other playlist UUID from the website's
-   playlist URL works too.
-4. Run **Programs → Infinidream Screensaver → Sync now**. NSFW dreams already in the cache
-   from before appear as soon as the playlist changes.
+1. One-time: on <https://alpha.infinidream.ai> → **Profile** → turn **NSFW** on (account flag).
+2. In the add-on settings → **Dreams** → pick **SFW (Electric Sheep)** or **NSFW**.
+3. Start the screensaver (or **Programs → Infinidream Screensaver → Sync now**). A switch
+   re-syncs automatically on the next screensaver start.
 
-If either the account flag or the add-on setting is off, NSFW dreams stay filtered out.
+In **NSFW** mode the Electric Sheep dreams are ignored — not played and not counted against
+**Maximum cached dreams** — so the toggle switches cleanly between the two playlists. The
+other mode's files stay on disk unused until the cache-size budget prunes them, so toggling
+back does not re-download them. If the account NSFW flag is off, NSFW mode plays nothing and
+the sync notification says the account flag is off.
 
 ## 4. Troubleshooting
 

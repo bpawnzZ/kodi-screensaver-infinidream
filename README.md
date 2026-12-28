@@ -73,19 +73,24 @@ Your session is kept in the add-on's private profile directory and refreshed aut
 so you only sign in once. **Sign out** in the same menu revokes the session; **Sync now**
 fetches new dreams without waiting for the next screensaver run.
 
-### NSFW dreams
+### SFW / NSFW toggle
 
-NSFW needs three things:
+The add-on setting **Dreams** switches content:
 
-1. **Account flag** — turn on **NSFW** in your profile on <https://alpha.infinidream.ai>
-   (Profile → NSFW). The API's `hello` reply reports this as `nsfw: true`.
-2. **Add-on setting** — enable **Allow NSFW dreams** in the add-on settings.
-3. **A playlist that contains NSFW dreams** — the default Electric Sheep generation
-   (“Generation 248: Wanderlust”) has none. Put a playlist UUID in **Playlist UUID**; for
-   example the public **NSFW** playlist is `e2c1a582-d846-4ac5-845e-309b3a651d56`
-   (browse playlists on the website, the UUID is in the playlist page URL).
+- **SFW (Electric Sheep)** — the account default playlist (“Generation 248: Wanderlust”,
+  Electric Sheep). NSFW dreams are filtered out and never cached.
+- **NSFW** — the public NSFW playlist (`e2c1a582-d846-4ac5-845e-309b3a651d56`, 80 dreams).
+  Electric Sheep dreams from the other mode are **not played** and do not count against
+  **Maximum cached dreams**; their files just stay in the cache folder unused until the
+  cache-size budget prunes them, so toggling back costs no re-download.
 
-With the flag off (or the account flag off) NSFW dreams are filtered out and never cached.
+NSFW also requires the **NSFW flag on your infinidream account** (<https://alpha.infinidream.ai>
+→ **Profile → NSFW**). If the account flag is off, the NSFW mode plays nothing and the sync
+notification says so.
+
+Switching the toggle triggers a sync automatically on the next screensaver start (even with
+*Sync dreams when the screensaver starts* off), so the new playlist is fetched and the old
+mode's dreams are left out.
 
 ## Set it as your screensaver
 
@@ -100,8 +105,7 @@ to stop and return to Kodi.
 | Setting | Default | Meaning |
 |---|---|---|
 | Email address | empty | Remembered email used by the sign-in dialogs |
-| Playlist UUID | empty | Play a specific dream playlist instead of the account default (blank = account default) |
-| Allow NSFW dreams | off | Also play dreams flagged NSFW — needs the account's NSFW flag too |
+| Dreams | SFW (Electric Sheep) | **SFW** plays the Electric Sheep generation; **NSFW** plays the NSFW playlist (needs the account NSFW flag) |
 | Sync dreams when the screensaver starts | on | Fetch new dreams before playing when signed in |
 | Maximum cached dreams | 8 | Cap on dreams kept in the local cache |
 | Cache size limit (MB) | 2000 | Disk budget for cached dream videos |

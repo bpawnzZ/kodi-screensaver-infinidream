@@ -44,6 +44,39 @@ class SyncTestCase(unittest.TestCase):
         return {"uuid": uid, "timestamp": ts, "start_keyframe": start, "end_keyframe": end}
 
 
+class ContentSwitchTests(SyncTestCase):
+    def test_content_mapping(self):
+        from resources.lib.sync import NSFW_PLAYLIST_UUID, resolve_content
+        self.assertEqual(resolve_content("sfw"), (False, ""))
+        self.assertEqual(resolve_content(""), (False, ""))
+        self.assertEqual(resolve_content("NSFW"), (True, NSFW_PLAYLIST_UUID))
+
+    def test_cached_dreams_from_other_playlist_do_not_count(self):
+        other = "00000000-0000-4000-8000-000000000009"
+        self.add_dream(U[0])
+        self.add_dream(U[1])
+        self.set_playlist([self.entry(U[0], ts=200)])
+        # U[1] is cached from a previously selected playlist
+        os.makedirs(os.path.dirname(self.cache.video_path(U[1])), exist_ok=True)
+        with open(self.cache.video_path(U[1]), "wb") as fh:
+            fh.write(b"x" * 64)
+        result = sync(self.api, self.cache, max_dreams=1)
+        self.assertEqual(result.downloaded, 1)
+        self.assertTrue(self.cache.has_video(U[0]))
+        self.assertTrue(self.cache.has_video(U[1]))
+
+    def test_nsfw_mode_refused_when_account_flag_off(self):
+        self.add_dream(U[0], nsfw=True)
+        self.backend.state.playlists["00000000-0000-4000-8000-000000000002"] = {
+            "name": "NSFW", "artist": "mock", "nsfw": True, "timestamp": 1, "loops": 0,
+            "transitionTime": 2, "contents": [self.entry(U[0], ts=200)],
+        }
+        result = sync(self.api, self.cache, max_dreams=5, allow_nsfw=True,
+                      playlist_uuid="00000000-0000-4000-8000-000000000002")
+        self.assertIn("account", result.message.lower())
+        self.assertFalse(self.cache.has_video(U[0]))
+
+
 class PlaylistOverrideTests(SyncTestCase):
     def test_explicit_playlist_uuid_overrides_hello(self):
         other = "00000000-0000-4000-8000-000000000002"
