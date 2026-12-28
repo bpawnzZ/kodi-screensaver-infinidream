@@ -40,6 +40,22 @@ class _FakePlayer:
 PLAYER = _FakePlayer()
 
 
+class _FakeHome:
+    """xbmcgui.Window(10000): the shared property bag between instances."""
+
+    def __init__(self):
+        self.props = {}
+
+    def setProperty(self, key, value):
+        self.props[key] = str(value)
+
+    def getProperty(self, key, default=""):
+        return self.props.get(key, default)
+
+
+HOME = _FakeHome()
+
+
 class _FakeWindowXML:
     def __init__(self, *args, **kwargs):
         self.closed = False
@@ -69,6 +85,7 @@ def _install_fakes():
 
     xbmcgui = types.ModuleType("xbmcgui")
     xbmcgui.WindowXML = _FakeWindowXML
+    xbmcgui.Window = lambda *a, **k: HOME
 
     xbmcaddon = types.ModuleType("xbmcaddon")
     xbmcaddon.Addon = lambda *a, **k: None
@@ -117,7 +134,10 @@ class ScreensaverPlaybackTest(unittest.TestCase):
         PLAYER.play_calls = []
         PLAYER.stopped = 0
         PLAYER.on_play = None
+        HOME.props.clear()
         self.window = self.window_cls()
+        # onInit claims ownership; tests calling _play directly do it here.
+        HOME.setProperty(self.mod.OWNER_PROP, self.window._token)
 
     def test_normal_end_plays_next_dream(self):
         dreams = ["/cache/a.mp4", "/cache/b.mp4"]
@@ -164,6 +184,29 @@ class ScreensaverPlaybackTest(unittest.TestCase):
         self.assertGreaterEqual(PLAYER.stopped, 1)
         self.assertEqual(PLAYER.play_calls, ["/cache/a.mp4"])
         self.assertFalse(window._external)
+
+    def test_a_newer_instance_supersedes_and_leaves_the_player_alone(self):
+        window = self.window
+
+        def newer_instance_starts(player):
+            # Kodi started a second screensaver instance while ours plays: it takes
+            # ownership, so our loop must exit without stopping its playback.
+            HOME.setProperty(self.mod.OWNER_PROP, "newer")
+
+        PLAYER.on_play = newer_instance_starts
+        window._play(["/cache/a.mp4", "/cache/b.mp4"])
+        self.assertEqual(len(PLAYER.play_calls), 1)
+        self.assertTrue(window._external)
+        self.assertTrue(window.closed)
+        self.assertEqual(PLAYER.stopped, 0)
+
+    def test_stale_instance_action_does_not_stop_the_newer_playback(self):
+        HOME.setProperty(self.mod.OWNER_PROP, "newer")
+        PLAYER.playing = "dream"
+        PLAYER.playing_file = "/cache/a.mp4"
+        self.window.onAction(None)
+        self.assertTrue(self.window.closed)
+        self.assertEqual(PLAYER.stopped, 0)
 
     def test_normal_end_and_no_external_stops_playback_on_finish(self):
         self.window.finish()

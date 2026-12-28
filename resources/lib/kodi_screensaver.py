@@ -9,6 +9,7 @@ playback stops.
 
 import os
 import threading
+import time
 
 
 import xbmc
@@ -24,6 +25,12 @@ LOADING_LABEL = 30009
 SYNCING_LABEL = 30025
 NO_DREAMS_LABEL = 30010
 SCRIPT_ALARM = "sssssscreensaver"
+# Window(10000) property holding the newest instance's token: only the newest
+# screensaver instance plays. A plain window-close on wake used to leave the script
+# running (Kodi's StopScript alarm is cancelled), and Kodi can start a second
+# instance while the first is still up — two loops then fight over the player and a
+# single back press only closed one of them.
+OWNER_PROP = "screensaver.infinidream.owner"
 
 # Kodi arms StopScript 15 s after wake; stay comfortably below it.
 NO_DREAMS_WAIT_SECONDS = 8.0
@@ -51,10 +58,28 @@ class ScreensaverWindow(xbmcgui.WindowXML):
         self._monitor = None
         self._worker = None
         self._sync_on_start = False
+        self._token = str(time.time_ns())
+        self._started = False
+
+    # -- ownership ----------------------------------------------------------
+
+    def _owns(self):
+        """True while this is the newest screensaver instance."""
+        try:
+            return xbmcgui.Window(10000).getProperty(OWNER_PROP) == self._token
+        except Exception:
+            return True
 
     # -- Kodi window callbacks ------------------------------------------------
 
     def onInit(self):
+        if self._started:
+            return
+        self._started = True
+        try:
+            xbmcgui.Window(10000).setProperty(OWNER_PROP, self._token)
+        except Exception:
+            pass
         try:
             profile = kodi_paths.profile_dir()
             signed_in = InfinidreamApi(
@@ -77,6 +102,11 @@ class ScreensaverWindow(xbmcgui.WindowXML):
         except Exception:
             action_id = ""
         kodi_paths.log("wake on action {!r}".format(action_id))
+        if not self._owns():
+            # A newer screensaver instance owns the player now: close quietly.
+            self._external = True
+            self.finish()
+            return True
         if self._external_playback(xbmc.Player()):
             # A video started externally; a keypress must not stop it.
             self._external = True
@@ -84,6 +114,10 @@ class ScreensaverWindow(xbmcgui.WindowXML):
         return True
 
     def _on_deactivated(self):
+        if not self._owns():
+            self._external = True
+            self.finish()
+            return
         if self._playing:
             if self._external_playback(xbmc.Player()):
                 kodi_paths.log("screensaver deactivated by external playback")
@@ -165,6 +199,11 @@ class ScreensaverWindow(xbmcgui.WindowXML):
             xbmc.sleep(500)
         index = 0
         while not self._exit.is_set():
+            if not self._owns():
+                kodi_paths.log("superseded by a newer screensaver instance")
+                self._external = True
+                self.finish()
+                return
             if self._external_playback(player):
                 kodi_paths.log("external playback took over; closing screensaver")
                 self._external = True
@@ -198,6 +237,11 @@ class ScreensaverWindow(xbmcgui.WindowXML):
             except Exception:
                 pass
             while not self._exit.is_set() and player.isPlaying():
+                if not self._owns():
+                    kodi_paths.log("superseded by a newer screensaver instance")
+                    self._external = True
+                    self.finish()
+                    return
                 if self._external_playback(player):
                     kodi_paths.log("external playback took over; closing screensaver")
                     self._external = True
