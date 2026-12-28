@@ -36,6 +36,17 @@ jobs:
             dist/*.zip
             dist/repo/**
 
+      - name: Keep previously published zips in the repo
+        # Kodi caches addons.xml (and the Pages CDN can serve it stale), so a client can
+        # still ask for the previous version's zip after a new one is published. Publish
+        # the old zips alongside the new one instead of deleting them.
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        run: |
+          git fetch --depth=1 origin gh-pages
+          git archive origin/gh-pages screensaver.infinidream repository.infinidream \
+            | tar -x -C dist/repo --skip-old-files --no-same-owner || true
+          ls -R dist/repo/screensaver.infinidream dist/repo/repository.infinidream
+
       - name: Publish Kodi repository to GitHub Pages
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: peaceiris/actions-gh-pages@v4

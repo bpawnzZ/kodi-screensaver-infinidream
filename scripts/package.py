@@ -95,6 +95,13 @@ def build(out_dir=None):
 
     shutil.copy(addon_zip, os.path.join(repo_dir, ADDON_ID, os.path.basename(addon_zip)))
     shutil.copy(repo_zip, os.path.join(repo_dir, REPO_ADDON_ID, os.path.basename(repo_zip)))
+    # addons.xml names icon.png/fanart.jpg relative to the add-on's datadir folder;
+    # Kodi fetches them from <datadir>/<id>/icon.png, so they must be published there.
+    for addon_id in (ADDON_ID, REPO_ADDON_ID):
+        for asset in ("icon.png", "fanart.jpg"):
+            src = os.path.join(ROOT, asset) if addon_id == ADDON_ID else os.path.join(ROOT, addon_id, asset)
+            if os.path.isfile(src):
+                shutil.copy(src, os.path.join(repo_dir, addon_id, asset))
 
     # human-facing landing page so the repo URL opens a page instead of a 404
     with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as handle:
