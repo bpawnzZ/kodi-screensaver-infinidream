@@ -46,6 +46,8 @@ class ScreensaverWindow(xbmcgui.WindowXML):
         self._exit = threading.Event()
         self._closing = False
         self._playing = False
+        self._external = False
+        self._dream_paths = set()
         self._monitor = None
         self._worker = None
         self._sync_on_start = False
@@ -75,11 +77,19 @@ class ScreensaverWindow(xbmcgui.WindowXML):
         except Exception:
             action_id = ""
         kodi_paths.log("wake on action {!r}".format(action_id))
+        if self._external_playback(xbmc.Player()):
+            # A video started externally; a keypress must not stop it.
+            self._external = True
         self.finish()
         return True
 
     def _on_deactivated(self):
         if self._playing:
+            if self._external_playback(xbmc.Player()):
+                kodi_paths.log("screensaver deactivated by external playback")
+                self._external = True
+                self.finish()
+                return
             # Our own playback start wakes the screensaver; cancel the StopScript alarm
             # and keep playing until the user actually sends an action.
             try:
@@ -118,14 +128,35 @@ class ScreensaverWindow(xbmcgui.WindowXML):
         else:
             self._no_dreams()
 
+    def _external_playback(self, player):
+        """True when the player is playing something that is not one of our dreams.
+
+        A remote or add-on starting a video while the screensaver is up must win:
+        without this check our loop sees isPlaying() drop as the dream is replaced
+        and immediately calls play() for the next dream, killing the new video.
+        """
+        try:
+            if not player.isPlaying():
+                return False
+            playing = player.getPlayingFile()
+        except Exception:
+            return False
+        return bool(playing) and os.path.normpath(playing) not in self._dream_paths
+
     def _play(self, paths):
         # One dream at a time in our own loop: Kodi's playlist RepeatAll wrap was
         # landing back on the last item (7,6,7,6...) instead of item 0.
         player = xbmc.Player()
+        self._dream_paths = set(os.path.normpath(p) for p in paths)
         self._playing = True
         kodi_paths.log("playing {} dream(s)".format(len(paths)))
         index = 0
         while not self._exit.is_set():
+            if self._external_playback(player):
+                kodi_paths.log("external playback took over; closing screensaver")
+                self._external = True
+                self.finish()
+                return
             path = paths[index % len(paths)]
             try:
                 player.play(path, windowed=True)
@@ -142,6 +173,11 @@ class ScreensaverWindow(xbmcgui.WindowXML):
             if not player.isPlaying():
                 index += 1
                 continue
+            if self._external_playback(player):
+                kodi_paths.log("external playback took over; closing screensaver")
+                self._external = True
+                self.finish()
+                return
             # Kodi's busy dialog (opened while the player starts) can sit on top of this
             # window's videowindow, hiding the first frame and stalling AV start.
             try:
@@ -149,6 +185,11 @@ class ScreensaverWindow(xbmcgui.WindowXML):
             except Exception:
                 pass
             while not self._exit.is_set() and player.isPlaying():
+                if self._external_playback(player):
+                    kodi_paths.log("external playback took over; closing screensaver")
+                    self._external = True
+                    self.finish()
+                    return
                 self._exit.wait(0.25)
             index += 1
         kodi_paths.log("playback loop ended")
@@ -171,14 +212,15 @@ class ScreensaverWindow(xbmcgui.WindowXML):
             self._closing = True
         kodi_paths.log("finish")
         self._exit.set()
-        try:
-            xbmc.Player().stop()
-        except Exception:
-            pass
-        try:
-            xbmc.PlayList(xbmc.PLAYLIST_VIDEO).clear()
-        except Exception:
-            pass
+        if not self._external:
+            try:
+                xbmc.Player().stop()
+            except Exception:
+                pass
+            try:
+                xbmc.PlayList(xbmc.PLAYLIST_VIDEO).clear()
+            except Exception:
+                pass
         try:
             self.close()
         except Exception:
