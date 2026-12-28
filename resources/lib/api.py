@@ -18,6 +18,7 @@ DEFAULT_BASE_URL = "https://api-alpha.infinidream.ai"
 API_V1 = "/api/v1"
 API_V2 = "/api/v2"
 CLIENT_VERSION = "0.17.6"
+USER_AGENT = "infinidream-screensaver/1.0.0"
 MIN_QUOTA_TO_DOWNLOAD = 100 * 1024 * 1024
 MAX_JSON_BYTES = 8 * 1024 * 1024
 MAX_DREAMS_BATCH = 1000
@@ -186,6 +187,7 @@ class InfinidreamApi:
             headers.update(own_headers)
         else:
             headers["Content-Type"] = "application/json"
+            headers["User-Agent"] = USER_AGENT
             if auth_headers:
                 headers.update(self._standard_headers())
             if cookie:
@@ -386,8 +388,9 @@ class InfinidreamApi:
         expected = (expected_md5 or "").lower()
         if expected and not _MD5_RE.match(expected):
             raise ApiError("invalid expected md5", 0, "bad_request")
-        request = urllib.request.Request(url, method="GET",
-                                         headers={"Accept": "video/mp4,*/*"})
+        request = urllib.request.Request(
+            url, method="GET",
+            headers={"Accept": "video/mp4,*/*", "User-Agent": USER_AGENT})
         part = dest + ".part"
         directory = os.path.dirname(dest)
         if directory:

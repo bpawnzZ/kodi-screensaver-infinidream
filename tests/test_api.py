@@ -211,6 +211,10 @@ class DownloadTests(ApiTestCase):
         media = [r for r in self.backend.state.requests if r["path"].startswith("/media/")]
         self.assertNotIn("cookie", media[-1]["headers"])
         self.assertNotIn("edream-client-mode", media[-1]["headers"])
+        # Cloudflare 403s Python-urllib's default UA on the media host
+        self.assertFalse(media[-1]["headers"].get("user-agent", "").startswith("Python-urllib"))
+        api_req = [r for r in self.backend.state.requests if r["path"].endswith("/url")][-1]
+        self.assertFalse(api_req["headers"].get("user-agent", "").startswith("Python-urllib"))
 
     def test_md5_mismatch_leaves_nothing(self):
         self.backend.state.add_dream(UUID1, b"video")
