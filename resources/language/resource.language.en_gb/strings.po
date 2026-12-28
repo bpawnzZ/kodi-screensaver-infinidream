@@ -106,3 +106,24 @@ msgstr ""
 msgctxt "#30027"
 msgid "Signed in"
 msgstr ""
+
+msgctxt "#30028"
+msgid "Enter your first name"
+msgstr ""
+
+msgctxt "#30029"
+msgid "Enter your last name"
+msgstr ""
+
+msgctxt "#30030"
+msgid "Account created. Check your email for the verification code."
+msgstr ""
+
+msgctxt "#30031"
+msgid "Account creation failed: %s"
+msgstr ""
+
+msgctxt "#30032"
+msgid "Create account"
+msgstr ""
+

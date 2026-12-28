@@ -227,7 +227,7 @@ class InfinidreamApi:
             raise ApiError("response too large", 0, "bad_response")
         return raw
 
-    def _request_json(self, method, path, body=None, auth=True, cookie=None):
+    def _request_json(self, method, path, body=None, auth=True, cookie=None, require_data=True):
         url = path if path.startswith("http") else self.base_url + path
         raw = self._perform(method, url, body=body, cookie=cookie, auth_headers=auth)
         if not raw:
@@ -243,6 +243,8 @@ class InfinidreamApi:
                            int(payload.get("status") or 0),
                            _clean(payload.get("errorCode") or ""))
         data = payload.get("data")
+        if data is None and not require_data:
+            return {}
         if not isinstance(data, dict):
             raise ApiError("response missing data", 0, "bad_response")
         return data
@@ -252,11 +254,22 @@ class InfinidreamApi:
     def signed_in(self):
         return bool(self.session_store.get())
 
+    def signup(self, email, firstname, lastname):
+        email = (email or "").strip()
+        firstname = (firstname or "").strip()
+        lastname = (lastname or "").strip()
+        if not email or not firstname or not lastname:
+            raise ApiError("email, first name and last name required", 0, "bad_request")
+        self._request_json("POST", API_V2 + "/auth/signup",
+                           body={"email": email, "firstname": firstname, "lastname": lastname},
+                           auth=False, require_data=False)
+
     def send_code(self, email):
         email = (email or "").strip()
         if not email:
             raise ApiError("email required", 0, "bad_request")
-        self._request_json("POST", API_V2 + "/auth/magic", body={"email": email}, auth=False)
+        self._request_json("POST", API_V2 + "/auth/magic", body={"email": email}, auth=False,
+                           require_data=False)
 
     def verify_code(self, email, code):
         email = (email or "").strip()

@@ -1,4 +1,4 @@
-"""Kodi program wizard: sign in, sync now, sign out."""
+"""Kodi program wizard: create account, sign in, sync now, sign out."""
 
 import os
 
@@ -31,6 +31,42 @@ def _sign_in(dialog, api, cache):
     except Exception as exc:
         kodi_paths.notify(kodi_paths.translate(30020) % exc, error=True)
         return
+
+    code = dialog.input(kodi_paths.translate(30015), type=xbmcgui.INPUT_ALPHANUM)
+    if not code or not code.strip():
+        return
+    try:
+        api.verify_code(email, code.strip())
+    except Exception as exc:
+        kodi_paths.notify(kodi_paths.translate(30020) % exc, error=True)
+        return
+
+    kodi_paths.notify(kodi_paths.translate(30016))
+    _sync(api, cache)
+
+
+def _sign_up(dialog, api, cache):
+    email = dialog.input(
+        kodi_paths.translate(30014),
+        defaultt=kodi_paths.get_setting_string("email"),
+        type=xbmcgui.INPUT_ALPHANUM,
+    )
+    if not email or not email.strip():
+        return
+    email = email.strip()
+    firstname = dialog.input(kodi_paths.translate(30028), type=xbmcgui.INPUT_ALPHANUM)
+    if not firstname or not firstname.strip():
+        return
+    lastname = dialog.input(kodi_paths.translate(30029), type=xbmcgui.INPUT_ALPHANUM)
+    if not lastname or not lastname.strip():
+        return
+    kodi_paths.set_setting_string("email", email)
+    try:
+        api.signup(email, firstname.strip(), lastname.strip())
+    except Exception as exc:
+        kodi_paths.notify(kodi_paths.translate(30031) % exc, error=True)
+        return
+    kodi_paths.notify(kodi_paths.translate(30030))
 
     code = dialog.input(kodi_paths.translate(30015), type=xbmcgui.INPUT_ALPHANUM)
     if not code or not code.strip():
@@ -80,6 +116,7 @@ def run():
             kodi_paths.translate(30011),
             kodi_paths.translate(30012),
             kodi_paths.translate(30013),
+            kodi_paths.translate(30032),
         ]
         choice = dialog.select(title, options)
         if choice < 0:
@@ -87,6 +124,8 @@ def run():
         if choice == 0:
             _sign_in(dialog, api, cache)
         elif choice == 1:
+            _sign_up(dialog, api, cache)
+        elif choice == 2:
             _sync(api, cache)
         else:
             _sign_out(api, profile)

@@ -23,7 +23,6 @@ secrets/
 
 # >>> hermes local artifacts — never published >>>  (managed: hermes-repo-init)
 openspec/
-AGENT.md
 AGENTS.md
 CLAUDE.md
 HERMES.md
@@ -47,3 +46,4 @@ GEMINI.md
 dist/
 __pycache__/
 *.pyc
+.hermes/verify.sh

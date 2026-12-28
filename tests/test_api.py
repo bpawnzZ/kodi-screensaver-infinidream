@@ -68,6 +68,24 @@ class AuthTests(ApiTestCase):
         self.assertTrue(self.backend.state.valid_session(first))
         self.assertEqual(self.api.hello()["quota"], self.backend.state.quota)
 
+    def test_signup_then_verify(self):
+        self.api.signup("new@example.com", "New", "User")
+        self.assertEqual(self.api.send_code("new@example.com"), None)
+        self.api.verify_code("new@example.com", "123456")
+        self.assertTrue(self.api.signed_in())
+        with self.assertRaises(ApiError) as ctx:
+            self.api.signup("new@example.com", "New", "User")
+        self.assertIn("exists", ctx.exception.message)
+
+    def test_signup_requires_fields(self):
+        with self.assertRaises(ApiError):
+            self.api.signup("x@example.com", "", "Y")
+
+    def test_send_code_tolerates_missing_data(self):
+        self.api.send_code("a@example.com")
+        last = [r for r in self.backend.state.requests if r["path"] == "/api/v2/auth/magic"][-1]
+        self.assertEqual(last["body"], {"email": "a@example.com"})
+
     def test_wrong_code(self):
         self.api.send_code("a@example.com")
         with self.assertRaises(ApiError) as ctx:

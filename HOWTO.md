@@ -1,60 +1,116 @@
 # How to install and use Infinidream Screensaver
 
-## 1. Install the zip
+A step-by-step walkthrough for Kodi 21 (Omega), including LibreELEC on a Raspberry Pi.
+Short version and settings table: [README.md](README.md).
 
-Get `screensaver.infinidream-<version>.zip` from the project's GitHub Releases page.
+## 1. Install
 
-- **Kodi GUI:** Settings > Add-ons > Install from zip file > browse to the zip.
-- **LibreELEC:** copy the zip to `/storage/` (e.g. `scp screensaver.infinidream-1.0.0.zip
-  root@libreelec:/storage/`), then in Kodi: Settings > Add-ons > Install from zip file >
-  Home folder > pick the zip.
-- **Manual copy:** unzip so you have `/storage/.kodi/addons/screensaver.infinidream/addon.xml`,
-  then restart Kodi.
+### A. Add the Infinidream repository (recommended — gets updates)
 
-You should see a notification that the add-on is enabled. If not, go to
-Settings > Add-ons > My add-ons > Screensaver > Infinidream Screensaver and enable it.
+1. Download **`repository.infinidream-1.0.0.zip`** from
+   <https://github.com/bpawnzZ/kodi-screensaver-infinidream/releases/latest>.
+2. Copy it somewhere Kodi can browse:
+   - **LibreELEC / Pi:** `scp repository.infinidream-1.0.0.zip root@libreelec:/storage/`
+   - **Other Kodi:** any local folder or shared drive you can reach from Kodi's file browser.
+3. In Kodi: **Settings → Add-ons → Install from zip file** → browse to the zip → **OK**.
+   A notification says the repository was installed.
+4. In Kodi: **Settings → Add-ons → Install from repository → Infinidream Repository →
+   Screensavers → Infinidream Screensaver → Install**.
 
-## 2. Sign in and fetch dreams
+Kodi will offer updates for the add-on under **Settings → Add-ons → My add-ons** whenever a
+new release is published.
 
-1. Go to **Programs > Infinidream Screensaver** (Add-ons > Program add-ons on some skins).
-2. Choose **Sign in**, type your email address and confirm.
-3. Check your email for the verification code, then type it in the second dialog.
-4. The add-on stores the session, syncs the playlist and downloads up to "Maximum cached
-   dreams" dreams (bounded by "Cache size limit").
+The repository index lives at
+<https://bpawnzZ.github.io/kodi-screensaver-infinidream/> (GitHub Pages). If you prefer to add
+it as a plain file source: **Settings → File manager → Add source** → enter that URL → then
+browse it from **Install from zip file** to grab either zip directly.
 
-To refresh later, run the program again and choose **Sync now**. To sign out, choose
-**Sign out**.
+### B. Install the add-on zip directly (no repository)
 
-Tip: configure your settings first (Settings > Add-ons > My add-ons > Screensaver >
-Infinidream Screensaver > Configure) if you want NSFW allowed, more cached dreams, a larger
-cache or shuffled playback.
+1. Download **`screensaver.infinidream-1.1.0.zip`** from Releases.
+2. Copy it to the box, then **Settings → Add-ons → Install from zip file** → pick the zip.
+3. If it isn't enabled: **Settings → Add-ons → My add-ons → Screensaver → Infinidream
+   Screensaver** → **Enable**.
 
-## 3. Set it as the screensaver
+To update later with this option, repeat with the newer zip (it replaces the old one).
 
-Kodi: **Settings > Interface > Screensaver > Screensaver mode > Infinidream Screensaver**.
-Set the idle wait time there too.
+### Manual copy (no zip install)
 
-Start it manually from that settings screen (**Preview**) or just let Kodi idle. Cached
-dreams play full-screen in a loop, ordered so keyframe-continuous dreams follow each other.
-Press any key on the remote to stop and return to Kodi.
+Unzip so that `/storage/.kodi/addons/screensaver.infinidream/addon.xml` exists, then restart
+Kodi. The same works for `repository.infinidream`.
+
+## 2. Create an account and sign in
+
+infinidream accounts sign in with an **email code** — there is no password.
+
+### First time: create the account
+
+Either in Kodi or on the web:
+
+- **In Kodi:** **Programs → Infinidream Screensaver → Create account**.
+- **On the web:** open <https://alpha.infinidream.ai> → **Create account** → fill in email,
+  first name, last name → **Next**.
+
+In either case the service emails a **6-digit code** to the address you entered. If it hasn't
+arrived after a minute, check the spam folder.
+
+### Sign in (in Kodi)
+
+1. Open **Programs → Infinidream Screensaver**
+   (on some skins: **Add-ons → Program add-ons → Infinidream Screensaver**).
+2. Choose **Sign in**.
+3. Type the account's email address → **OK**. The code is sent right away.
+4. Type the 6-digit code from the email → **OK**.
+5. "Signed in. Syncing dreams..." appears, then "Sync complete: N downloaded, 0 failed".
+   The first sync downloads up to **Maximum cached dreams** dreams (default 8, roughly
+   200 MB) and can take a minute.
+
+That's it — the session is stored in the add-on's private profile directory and refreshed
+automatically, so you won't need to sign in again. If the code is rejected, run **Sign in**
+again to request a fresh one (codes expire).
+
+The same menu has:
+
+- **Create account** — sign up without leaving Kodi (email, first name, last name, then code).
+- **Sync now** — fetch the playlist and new dreams immediately.
+- **Sign out** — revoke the session on the server (best effort) and delete the local session.
+
+## 3. Make it the screensaver
+
+**Settings → Interface → Screensaver → Screensaver mode → Infinidream Screensaver**.
+
+Set the idle wait time on the same screen. Either press **Preview** there or just leave Kodi
+idle. Dreams play full-screen in a loop, ordered so keyframe-continuous dreams follow each
+other; press any remote key to stop and return to Kodi.
+
+Tuning lives under **Settings → Add-ons → My add-ons → Screensaver → Infinidream Screensaver →
+Configure**:
+
+| Setting | Default | Notes |
+|---|---|---|
+| Email address | empty | Pre-filled in the sign-in dialog |
+| Allow NSFW dreams | off | Requires your account to allow NSFW too |
+| Sync dreams when the screensaver starts | on | Fetches new dreams before playing |
+| Maximum cached dreams | 8 | Dreams kept on disk |
+| Cache size limit (MB) | 2000 | Disk budget; oldest non-playlist dreams are pruned |
+| Shuffle dream order | off | Off keeps the keyframe chain |
 
 ## 4. Troubleshooting
 
-- **"No dreams available"** — you are not signed in, or nothing is cached yet. Run
-  Programs > Infinidream Screensaver > Sign in (or Sync now). The label disappears after a
-  few seconds and Kodi returns; that is expected.
-- **Playback starts then stops / black screen** — the Raspberry Pi must support the dream
-  codec. H.264 plays in software, HEVC uses hardware decode. Check `kodi.log`
-  (`/storage/.kodi/temp/kodi.log` on LibreELEC) for lines starting with
-  `[screensaver.infinidream]`.
-- **Sync failed / sign-in failed** — check the notification text and the log. A rejected
-  session means signing in again. A network error is temporary; cached dreams still play
-  offline.
-- **Cache is full** — raise "Cache size limit (MB)" or lower "Maximum cached dreams"; older
-  non-playlist dreams are pruned automatically when over budget.
-- **NSFW dreams missing** — the setting "Allow NSFW dreams" must be on *and* the account must
-  allow NSFW content; otherwise they are filtered out.
-- **Wrong order** — turn off "Shuffle dream order"; playlist order follows keyframe chains.
-- **Session storage** — the session cookie lives only in the add-on's private profile
-  directory (`userdata/addon_data/screensaver.infinidream/session.json`); sign out or delete
-  that file to revoke locally.
+- **"No dreams available"** — not signed in, or nothing cached yet. Run **Programs →
+  Infinidream Screensaver → Sign in** (or **Sync now**). The label disappears after a few
+  seconds and Kodi returns; that is expected.
+- **Sign-in failed** — wrong/expired code: request a new one with **Sign in**. No account yet:
+  use **Create account** first.
+- **Sync failed** — read the notification and `kodi.log` (`/storage/.kodi/temp/kodi.log` on
+  LibreELEC) for `[screensaver.infinidream]` lines. Offline or rejected session: cached dreams
+  still play. A rejected session means signing in again.
+- **Playback starts then stops / black screen** — the box must decode the dream codec. H.264
+  plays in software on a Pi; HEVC uses hardware decode. Check the log for `VideoPlayer::OpenFile`
+  and errors around it.
+- **Cache is full** — raise **Cache size limit (MB)** or lower **Maximum cached dreams**.
+- **NSFW dreams missing** — **Allow NSFW dreams** must be on *and* the account must allow
+  NSFW content.
+- **Wrong order** — turn off **Shuffle dream order**.
+- **Sign out / revoke** — the session file is
+  `userdata/addon_data/screensaver.infinidream/session.json`; use **Sign out** or delete it.

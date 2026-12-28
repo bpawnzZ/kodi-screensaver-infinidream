@@ -23,6 +23,7 @@ class BackendState:
         self.dislikes = []
         self.dislikes_updated_at = None
         self.codes = {}
+        self.users = set()
         self.sessions = {}          # token -> bool (used)
         self.refreshable = set()    # expired tokens that a refresh still accepts
         self.rotate = False
@@ -140,6 +141,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if method == "POST" and path == "/api/v2/auth/magic":
             return self._auth_magic(body or {})
+        if method == "POST" and path == "/api/v2/auth/signup":
+            return self._auth_signup(body or {})
         if method == "POST" and path == "/api/v2/auth/refresh":
             return self._auth_refresh()
         if method == "GET" and path == "/api/v2/auth/logout":
@@ -157,6 +160,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._media(path[len("/media/"):])
         return self._fail(404, "not found")
 
+    def _auth_signup(self, body):
+        state = self.state
+        email = body.get("email")
+        firstname = body.get("firstname")
+        lastname = body.get("lastname")
+        if not all(isinstance(v, str) and v for v in (email, firstname, lastname)):
+            return self._fail(400, "email, firstname and lastname required")
+        if email in state.users:
+            return self._fail(400, "User already exists.")
+        state.users.add(email)
+        state.codes[email] = "123456"
+        return self._send(200, {"success": True, "message": "User created successfully."})
+
     def _auth_magic(self, body):
         state = self.state
         email = body.get("email")
@@ -165,7 +181,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._fail(400, "email required")
         if code is None:
             state.codes[email] = "123456"
-            return self._ok({"sent": True})
+            # real backend sends {"success": true, "message": ...} with no data object
+            return self._send(200, {"success": True, "message": "Sent an authorization code to your email."})
         if state.codes.get(email) != code:
             return self._fail(400, "no")
         token = state.new_session()
