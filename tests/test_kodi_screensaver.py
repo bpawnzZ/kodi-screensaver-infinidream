@@ -149,6 +149,22 @@ class ScreensaverPlaybackTest(unittest.TestCase):
         self.assertTrue(self.window.closed)
         self.assertEqual(PLAYER.stopped, 0)
 
+    def test_stops_current_playback_before_first_dream(self):
+        window = self.window
+        PLAYER.playing = "movie"
+        PLAYER.playing_file = "/storage/videos/movie.mkv"
+
+        def finish(player):
+            player.playing = None
+            player.playing_file = ""
+            window._exit.set()
+
+        PLAYER.on_play = finish
+        window._play(["/cache/a.mp4"])
+        self.assertGreaterEqual(PLAYER.stopped, 1)
+        self.assertEqual(PLAYER.play_calls, ["/cache/a.mp4"])
+        self.assertFalse(window._external)
+
     def test_normal_end_and_no_external_stops_playback_on_finish(self):
         self.window.finish()
         self.assertEqual(PLAYER.stopped, 1)

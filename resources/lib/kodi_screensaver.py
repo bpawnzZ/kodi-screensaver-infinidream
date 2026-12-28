@@ -150,6 +150,19 @@ class ScreensaverWindow(xbmcgui.WindowXML):
         self._dream_paths = set(os.path.normpath(p) for p in paths)
         self._playing = True
         kodi_paths.log("playing {} dream(s)".format(len(paths)))
+        if player.isPlaying():
+            # Screensaver takes over the player: stop whatever is playing first,
+            # then let it settle, or the first dream fails to open.
+            kodi_paths.log("stopping current playback before playing dreams")
+            try:
+                player.stop()
+            except Exception:
+                pass
+            for _ in range(15):
+                if not player.isPlaying():
+                    break
+                xbmc.sleep(100)
+            xbmc.sleep(500)
         index = 0
         while not self._exit.is_set():
             if self._external_playback(player):
