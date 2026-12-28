@@ -100,6 +100,19 @@ bash .hermes/verify.sh                           # local verifier
 - v1.1.0 adds `api.signup()` (wizard "Create account") and the Kodi repository / gh-pages
   publishing. Pi was still running the 1.0.1 files copied by hand when this was written.
 
+## Background sync (v1.5.0)
+
+- `service.py` (addon root) is the `xbmc.service` entry point → `resources.lib.kodi_service.run()`:
+  waits 20 s after Kodi starts, then every `sync_minutes` (setting, default 10) calls
+  `kodi_paths.sync_with_settings` unless a player is active or `sync_on_start` is off.
+- `sync()` in `resources/lib/sync.py` holds `sync.lock` (O_EXCL, 900 s stale) so the service,
+  the wizard and the screensaver never sync at once; a second caller gets
+  `SyncResult(message="sync already running")`.
+- The service extension is read from `addon.xml` at Kodi startup: a new/changed service needs a
+  Kodi restart to load (updating the screensaver alone does not).
+- Kodi add-on settings file stays version="2" flat (see Hindsight trap). Adding `sync_minutes`
+  to an existing settings.xml is optional — the default 10 applies.
+
 ## Publishing checklist
 
 1. `python3 -m unittest discover -s tests -t .` green.

@@ -71,6 +71,7 @@ def sync_options():
     allow_nsfw, playlist_uuid = resolve_content(get_setting_string("content", "sfw"))
     return {
         "sync_on_start": get_setting_bool("sync_on_start", True),
+        "sync_minutes": max(1, get_setting_int("sync_minutes", 10)),
         "content": get_setting_string("content", "sfw"),
         "allow_nsfw": allow_nsfw,
         "playlist_uuid": playlist_uuid,

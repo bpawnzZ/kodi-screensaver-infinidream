@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON_ID = "screensaver.infinidream"
 REPO_ADDON_ID = "repository.infinidream"
-ADDON_FILES = ["addon.xml", "entrypointscreensaver.py", "entrypointscript.py",
+ADDON_FILES = ["addon.xml", "entrypointscreensaver.py", "entrypointscript.py", "service.py",
                "icon.png", "fanart.jpg", "LICENSE"]
 ADDON_DIRS = ["resources"]
 REPO_FILES = ["addon.xml", "icon.png", "fanart.jpg", "LICENSE"]

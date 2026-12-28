@@ -75,6 +75,14 @@ The same menu has:
 - **Sync now** — fetch the playlist and new dreams immediately.
 - **Sign out** — revoke the session on the server (best effort) and delete the local session.
 
+### Background sync
+
+Once signed in, the add-on's background service starts with Kodi and re-syncs every
+**Background sync interval (minutes)** while nothing is playing, so dreams are already cached
+before the screensaver runs. Turn **Sync automatically** off to stop all automatic syncing;
+**Programs → Infinidream Screensaver → Sync now** still syncs on demand. Log lines in
+`kodi.log`: `background sync: downloaded=… failed=… message=…`.
+
 ## 3. Make it the screensaver
 
 **Settings → Interface → Screensaver → Screensaver mode → Infinidream Screensaver**.
@@ -90,7 +98,8 @@ Configure**:
 |---|---|---|
 | Email address | empty | Pre-filled in the sign-in dialog |
 | Dreams | SFW (Electric Sheep) | **SFW** = Electric Sheep generation, **NSFW** = the NSFW playlist |
-| Sync dreams when the screensaver starts | on | Fetches new dreams before playing |
+| Sync automatically (background service and screensaver start) | on | A background service syncs while Kodi runs and the screensaver syncs before playing |
+| Background sync interval (minutes) | 10 | How often the background service checks for new dreams |
 | Maximum cached dreams | 8 | Dreams kept on disk |
 | Cache size limit (MB) | 2000 | Disk budget; oldest non-playlist dreams are pruned |
 | Shuffle dream order | off | Off keeps the keyframe chain |

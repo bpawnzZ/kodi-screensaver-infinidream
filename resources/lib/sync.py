@@ -1,7 +1,48 @@
 """Best-effort sync: hello -> playlist -> metadata -> filter -> order -> prefetch -> prune."""
 
+import os
+import time
+
 from .api import ApiError, MIN_QUOTA_TO_DOWNLOAD, _norm_uuid, is_uuid
 from .ordering import order_dreams
+
+SYNC_LOCK_NAME = "sync.lock"
+SYNC_LOCK_STALE_SECONDS = 900
+
+
+def _lock_path(cache):
+    return os.path.join(cache.root, SYNC_LOCK_NAME)
+
+
+def _acquire_lock(cache):
+    """One synchroniser at a time across Kodi's interpreter threads (screensaver,
+    wizard and the background service share this profile directory)."""
+    path = _lock_path(cache)
+    try:
+        if os.path.exists(path) and time.time() - os.path.getmtime(path) < SYNC_LOCK_STALE_SECONDS:
+            return None
+        if os.path.exists(path):
+            os.remove(path)
+    except OSError:
+        pass
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+        try:
+            os.write(fd, str(os.getpid()).encode("ascii"))
+        finally:
+            os.close(fd)
+        return path
+    except FileExistsError:
+        return None
+    except OSError:
+        return path
+
+
+def _release_lock(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
 
 
 NSFW_PLAYLIST_UUID = "e2c1a582-d846-4ac5-845e-309b3a651d56"
@@ -70,6 +111,19 @@ def playlist_ids(cache, shuffle=False, rng=None):
 def sync(api, cache, max_dreams=8, max_cache_bytes=2_000_000_000, allow_nsfw=False,
          shuffle=False, playlist_uuid="", log=None, progress=None):
     log = log or (lambda _msg: None)
+    lock = _acquire_lock(cache)
+    if lock is None:
+        log("sync skipped: another sync is running")
+        return SyncResult(message="sync already running")
+    try:
+        return _sync(api, cache, max_dreams, max_cache_bytes, allow_nsfw, shuffle,
+                     playlist_uuid, log, progress)
+    finally:
+        _release_lock(lock)
+
+
+def _sync(api, cache, max_dreams, max_cache_bytes, allow_nsfw, shuffle, playlist_uuid,
+          log, progress):
     try:
         cache._clean_stale_parts()
     except Exception:

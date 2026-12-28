@@ -106,7 +106,8 @@ to stop and return to Kodi.
 |---|---|---|
 | Email address | empty | Remembered email used by the sign-in dialogs |
 | Dreams | SFW (Electric Sheep) | **SFW** plays the Electric Sheep generation; **NSFW** plays the NSFW playlist (needs the account NSFW flag) |
-| Sync dreams when the screensaver starts | on | Fetch new dreams before playing when signed in |
+| Sync automatically (background service and screensaver start) | on | Background service keeps dreams refreshed while Kodi runs, and the screensaver syncs before playing |
+| Background sync interval (minutes) | 10 | How often the background service checks for new dreams |
 | Maximum cached dreams | 8 | Cap on dreams kept in the local cache |
 | Cache size limit (MB) | 2000 | Disk budget for cached dream videos |
 | Shuffle dream order | off | Randomise playback instead of keyframe-chain order |
@@ -139,7 +140,11 @@ The add-on speaks the same backend protocol as [e-dream-ai/client](https://githu
 (read from its source; see `resources/lib/api.py`): email magic-code sign-in with a rotating
 `wos-session` cookie, `hello` / playlist / dream metadata / download-link endpoints, the
 `Edream-Client-Mode: screensaver` header, server download quota and account NSFW rules. Media
-is md5-verified and cached under the add-on profile directory. Kodi's player decodes the mp4
+is md5-verified and cached under the add-on profile directory. A Kodi service
+(`service.py`, `xbmc.service`) runs for as long as Kodi is up and syncs every
+**Background sync interval** minutes whenever nothing is playing — so new dreams are already
+cached when the screensaver starts. One sync runs at a time across the service, the wizard
+and the screensaver (a stale lock is ignored after 15 minutes). Kodi's player decodes the mp4
 dreams and plays them from a video playlist ordered by the playlist's `start_keyframe` /
 `end_keyframe` chain, with repeat-all so the cycle loops.
 

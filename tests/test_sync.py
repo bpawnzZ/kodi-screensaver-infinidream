@@ -44,6 +44,34 @@ class SyncTestCase(unittest.TestCase):
         return {"uuid": uid, "timestamp": ts, "start_keyframe": start, "end_keyframe": end}
 
 
+class SyncLockTests(SyncTestCase):
+    def test_a_second_sync_is_refused_while_the_lock_is_fresh(self):
+        import time
+        self.add_dream(U[0])
+        self.set_playlist([self.entry(U[0], ts=200)])
+        lock = os.path.join(self.cache.root, "sync.lock")
+        with open(lock, "w") as fh:
+            fh.write("1")
+        os.utime(lock, (time.time(), time.time()))
+        result = sync(self.api, self.cache, max_dreams=5)
+        self.assertEqual(result.message, "sync already running")
+        self.assertEqual(result.downloaded, 0)
+        self.assertFalse(self.cache.has_video(U[0]))
+
+    def test_a_stale_lock_is_taken_over_and_removed(self):
+        import time
+        self.add_dream(U[0])
+        self.set_playlist([self.entry(U[0], ts=200)])
+        lock = os.path.join(self.cache.root, "sync.lock")
+        with open(lock, "w") as fh:
+            fh.write("1")
+        old = time.time() - 3600
+        os.utime(lock, (old, old))
+        result = sync(self.api, self.cache, max_dreams=5)
+        self.assertEqual(result.downloaded, 1)
+        self.assertFalse(os.path.exists(lock))
+
+
 class ContentSwitchTests(SyncTestCase):
     def test_content_mapping(self):
         from resources.lib.sync import NSFW_PLAYLIST_UUID, resolve_content

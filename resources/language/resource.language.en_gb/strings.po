@@ -32,7 +32,7 @@ msgid "Playback and sync"
 msgstr ""
 
 msgctxt "#30005"
-msgid "Sync dreams when the screensaver starts"
+msgid "Sync automatically (background service and screensaver start)"
 msgstr ""
 
 msgctxt "#30006"
@@ -141,5 +141,9 @@ msgstr ""
 
 msgctxt "#30036"
 msgid "NSFW"
+msgstr ""
+
+msgctxt "#30037"
+msgid "Background sync interval (minutes)"
 msgstr ""
 
