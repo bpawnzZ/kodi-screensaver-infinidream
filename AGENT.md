@@ -28,7 +28,7 @@ infinidream.ai dreams on LibreELEC / Raspberry Pi 5. Protocol ported from
 ## Verify
 
 ```bash
-python3 -m unittest discover -s tests -t . -v    # 56 tests, stdlib mock backend
+python3 -m unittest discover -s tests -t . -v    # 70 tests, stdlib mock backend
 python3 scripts/package.py                       # dist/*.zip + dist/repo/
 bash .hermes/verify.sh                           # local verifier
 ```
@@ -55,7 +55,22 @@ bash .hermes/verify.sh                           # local verifier
   (`ApplicationPowerHandling.cpp`). The add-on handles `onScreensaverDeactivated` by calling
   builtin `CancelAlarm(ssssssscreensaver)` and **keeps playing**; the alarm name must match
   `SCRIPT_ALARM` in Kodi source (`ssssssscreensaver` string in the Pi's kodi.bin).
-- `onAction` on the WindowXML closes and stops playback on any remote key.
+- `onAction` on the WindowXML closes and stops playback on any remote key — unless
+  external playback took over (a remote/add-on video started while the screensaver was
+  up): then `_external_playback()` sees a playing file that is not one of the cached
+  dreams, `finish()` skips `Player().stop()`/playlist clear, and the keypress leaves that
+  video alone (v1.5.1).
+- Playback is our own one-dream-at-a-time loop (`player.play(path, windowed=True)` per
+  file) — Kodi's PlayList + RepeatAll wrapped 7,6,7,6 on 21.3 (v1.4.0). `_play()` stops
+  any active player (poll idle ≤1.5 s + 0.5 s settle) before the first dream (v1.5.2).
+- **Only one screensaver instance may play (v1.5.3).** Kodi re-invokes `onInit` on the
+  window after the playback wake, so an unguarded `onInit` spawns a second worker thread
+  and the two loops fight over the player (same dream reopened every ~8 s; a back press
+  closes one window and the other keeps playing in the background). `onInit` is guarded
+  by `_started`, and the newest instance claims ownership via the `Window(10000)` property
+  `screensaver.infinidream.owner` (a `time_ns` token); any instance whose token no longer
+  matches sets `_external`, closes quietly and never calls `Player().stop()` (checked in
+  the play loop, the wait poll, `onAction` and `_onScreensaverDeactivated`).
 - The busy dialog (`DialogBusy`) opened while the player starts is closed explicitly
   (`Dialog.Close(busydialog)`); with V4L2/DRMPRIME the video renders on a DRM overlay plane.
   **A Kodi screenshot (`Input.ExecuteAction screenshot`) does NOT contain the video plane** —
