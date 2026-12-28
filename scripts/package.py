@@ -95,6 +95,17 @@ def build(out_dir=None):
 
     shutil.copy(addon_zip, os.path.join(repo_dir, ADDON_ID, os.path.basename(addon_zip)))
     shutil.copy(repo_zip, os.path.join(repo_dir, REPO_ADDON_ID, os.path.basename(repo_zip)))
+
+    # human-facing landing page so the repo URL opens a page instead of a 404
+    with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as handle:
+        page = handle.read()
+    page = page.replace("{{ADDON_VERSION}}", version).replace("{{REPO_VERSION}}", repo_version)
+    if "{{" in page:
+        raise SystemExit("unreplaced placeholder in site/index.html")
+    with open(os.path.join(repo_dir, "index.html"), "w", encoding="utf-8") as handle:
+        handle.write(page)
+    if os.path.basename(addon_zip) not in page or os.path.basename(repo_zip) not in page:
+        raise SystemExit("index.html does not link the built zips")
     return addon_zip, repo_zip, repo_dir, count
 
 
