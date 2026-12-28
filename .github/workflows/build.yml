@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: kodi-repo-pages
+  cancel-in-progress: false
+
 jobs:
   test-and-package:
     runs-on: ubuntu-latest
