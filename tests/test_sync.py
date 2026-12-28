@@ -44,6 +44,43 @@ class SyncTestCase(unittest.TestCase):
         return {"uuid": uid, "timestamp": ts, "start_keyframe": start, "end_keyframe": end}
 
 
+class PlaylistOverrideTests(SyncTestCase):
+    def test_explicit_playlist_uuid_overrides_hello(self):
+        other = "00000000-0000-4000-8000-000000000002"
+        self.add_dream(U[0])
+        self.add_dream(U[1])
+        self.set_playlist([self.entry(U[0], ts=200)])
+        self.backend.state.playlists[other] = {
+            "name": "NSFW", "artist": "mock", "nsfw": True, "timestamp": 1, "loops": 0,
+            "transitionTime": 2, "contents": [self.entry(U[1], ts=200)],
+        }
+        self.backend.state.dreams[U[1]]["nsfw"] = True
+        self.backend.state.account_nsfw = True
+        result = sync(self.api, self.cache, max_dreams=5, allow_nsfw=True, playlist_uuid=other)
+        self.assertEqual(result.playlist_name, "NSFW")
+        self.assertEqual(result.downloaded, 1)
+        self.assertTrue(self.cache.has_video(U[1]))
+        self.assertFalse(self.cache.has_video(U[0]))
+
+    def test_nsfw_playlist_still_filtered_when_setting_off(self):
+        other = "00000000-0000-4000-8000-000000000002"
+        self.add_dream(U[0], nsfw=True)
+        self.backend.state.playlists[other] = {
+            "name": "NSFW", "artist": "mock", "nsfw": True, "timestamp": 1, "loops": 0,
+            "transitionTime": 2, "contents": [self.entry(U[0], ts=200)],
+        }
+        result = sync(self.api, self.cache, max_dreams=5, allow_nsfw=False, playlist_uuid=other)
+        self.assertEqual(result.downloaded, 0)
+        self.assertFalse(self.cache.has_video(U[0]))
+
+    def test_bad_playlist_uuid_falls_back_to_default(self):
+        self.add_dream(U[0])
+        self.set_playlist([self.entry(U[0], ts=200)])
+        result = sync(self.api, self.cache, max_dreams=5, playlist_uuid="not-a-uuid")
+        self.assertEqual(result.playlist_name, "Test playlist")
+        self.assertEqual(result.downloaded, 1)
+
+
 class SyncTests(SyncTestCase):
     def test_happy_path_and_ordering(self):
         self.add_dream(U[0])

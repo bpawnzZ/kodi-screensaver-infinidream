@@ -69,6 +69,7 @@ def sync_options():
     return {
         "sync_on_start": get_setting_bool("sync_on_start", True),
         "allow_nsfw": get_setting_bool("allow_nsfw", False),
+        "playlist_uuid": get_setting_string("playlist", "").strip(),
         "shuffle": get_setting_bool("shuffle", False),
         "max_dreams": max(1, get_setting_int("max_dreams", 8)),
         "max_cache_bytes": max(1, get_setting_int("max_cache_mb", 2000)) * 1024 * 1024,
@@ -86,6 +87,7 @@ def sync_with_settings(api, cache):
         max_cache_bytes=opts["max_cache_bytes"],
         allow_nsfw=opts["allow_nsfw"],
         shuffle=opts["shuffle"],
+        playlist_uuid=opts["playlist_uuid"],
         log=log,
     )
 

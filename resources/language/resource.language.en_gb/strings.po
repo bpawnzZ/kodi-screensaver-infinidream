@@ -127,3 +127,7 @@ msgctxt "#30032"
 msgid "Create account"
 msgstr ""
 
+msgctxt "#30033"
+msgid "Playlist UUID (empty = account default playlist)"
+msgstr ""
+

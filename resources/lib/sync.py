@@ -58,7 +58,7 @@ def playlist_ids(cache, shuffle=False, rng=None):
 
 
 def sync(api, cache, max_dreams=8, max_cache_bytes=2_000_000_000, allow_nsfw=False,
-         shuffle=False, log=None, progress=None):
+         shuffle=False, playlist_uuid="", log=None, progress=None):
     log = log or (lambda _msg: None)
     try:
         cache._clean_stale_parts()
@@ -74,7 +74,8 @@ def sync(api, cache, max_dreams=8, max_cache_bytes=2_000_000_000, allow_nsfw=Fal
 
     quota = hello.get("quota") or 0
     effective_nsfw = bool(allow_nsfw) and bool(hello.get("nsfw"))
-    playlist_uuid = hello.get("currentPlaylistUUID") or ""
+    wanted = _norm_uuid(playlist_uuid) if isinstance(playlist_uuid, str) else ""
+    playlist_uuid = wanted or hello.get("currentPlaylistUUID") or ""
     try:
         playlist = api.playlist(playlist_uuid)
     except ApiError as err:

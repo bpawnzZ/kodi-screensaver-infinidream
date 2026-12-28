@@ -22,6 +22,16 @@
 					<default>true</default>
 					<control type="toggle"/>
 				</setting>
+				<setting id="playlist" type="string" label="30033">
+					<level>0</level>
+					<default/>
+					<constraints>
+						<allowempty>true</allowempty>
+					</constraints>
+					<control type="edit" format="string">
+						<heading>30033</heading>
+					</control>
+				</setting>
 				<setting id="allow_nsfw" type="boolean" label="30003">
 					<level>0</level>
 					<default>false</default>
