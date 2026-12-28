@@ -119,47 +119,39 @@ class ScreensaverWindow(xbmcgui.WindowXML):
             self._no_dreams()
 
     def _play(self, paths):
-        playlist = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
-        playlist.clear()
-        for index, path in enumerate(paths):
-            playlist.add(path, xbmcgui.ListItem(), index)
-        if self._exit.is_set():
-            return
+        # One dream at a time in our own loop: Kodi's playlist RepeatAll wrap was
+        # landing back on the last item (7,6,7,6...) instead of item 0.
         player = xbmc.Player()
         self._playing = True
-        player.play(playlist, windowed=True, startpos=0)
-        for _ in range(50):
-            if self._exit.is_set() or player.isPlaying():
-                break
-            xbmc.sleep(100)
-        if not self._exit.is_set():
-            xbmc.executebuiltin("PlayerControl(RepeatAll)")
+        kodi_paths.log("playing {} dream(s)".format(len(paths)))
+        index = 0
+        while not self._exit.is_set():
+            path = paths[index % len(paths)]
+            try:
+                player.play(path, windowed=True)
+            except Exception as exc:
+                kodi_paths.log("play failed: {}".format(exc), xbmc.LOGERROR)
+                index += 1
+                continue
+            for _ in range(30):
+                if self._exit.is_set() or player.isPlaying():
+                    break
+                xbmc.sleep(100)
+            if self._exit.is_set():
+                return
+            if not player.isPlaying():
+                index += 1
+                continue
             # Kodi's busy dialog (opened while the player starts) can sit on top of this
             # window's videowindow, hiding the first frame and stalling AV start.
-            xbmc.executebuiltin("Dialog.Close(busydialog)")
-        kodi_paths.log("playing {} dream(s)".format(len(paths)))
-        started = player.isPlaying()
-        stopped_polls = 0
-        while not self._exit.is_set():
-            self._exit.wait(0.25)
             try:
-                playing = player.isPlaying()
+                xbmc.executebuiltin("Dialog.Close(busydialog)")
             except Exception:
-                playing = False
-            if playing:
-                started = True
-                stopped_polls = 0
-                continue
-            if started or stopped_polls >= 20:
-                stopped_polls += 1
-                if stopped_polls >= STOP_GRACE_POLLS:
-                    break
-        if not self._exit.is_set():
-            kodi_paths.log("playback ended")
-            try:
-                xbmc.executebuiltin("Action(Back)")
-            except Exception:
-                self.finish()
+                pass
+            while not self._exit.is_set() and player.isPlaying():
+                self._exit.wait(0.25)
+            index += 1
+        kodi_paths.log("playback loop ended")
 
     def _no_dreams(self):
         self._set_status(kodi_paths.translate(NO_DREAMS_LABEL))
@@ -179,10 +171,6 @@ class ScreensaverWindow(xbmcgui.WindowXML):
             self._closing = True
         kodi_paths.log("finish")
         self._exit.set()
-        try:
-            xbmc.executebuiltin("PlayerControl(RepeatOff)")
-        except Exception:
-            pass
         try:
             xbmc.Player().stop()
         except Exception:
