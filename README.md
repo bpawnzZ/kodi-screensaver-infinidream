@@ -14,6 +14,15 @@ and anything else Kodi runs on.
 - Any remote key stops playback and returns to Kodi.
 - Pure Python, stdlib only — installs from a zip.
 
+<p align="center">
+  <img src="site/img/dream-1.jpg" width="49%" alt="Infinidream dream: amber glass sphere">
+  <img src="site/img/dream-2.jpg" width="49%" alt="Infinidream dream: violet neon orb">
+  <img src="site/img/dream-3.jpg" width="49%" alt="Infinidream dream: eclipse over teal haze">
+  <img src="site/img/dream-4.jpg" width="49%" alt="Infinidream dream: radial glass pinwheel">
+</p>
+
+<p align="center"><sub>Frames from a synced playlist (“Generation 248: Wanderlust”, Electric Sheep)</sub></p>
+
 > **Full walkthrough:** [HOWTO.md](HOWTO.md) — install, sign in, settings, troubleshooting.
 
 ## Installation

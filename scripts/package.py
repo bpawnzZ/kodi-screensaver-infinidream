@@ -106,6 +106,9 @@ def build(out_dir=None):
         handle.write(page)
     if os.path.basename(addon_zip) not in page or os.path.basename(repo_zip) not in page:
         raise SystemExit("index.html does not link the built zips")
+    site_img = os.path.join(ROOT, "site", "img")
+    if os.path.isdir(site_img):
+        shutil.copytree(site_img, os.path.join(repo_dir, "img"))
     return addon_zip, repo_zip, repo_dir, count
 
 

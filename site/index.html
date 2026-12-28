@@ -4,62 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Infinidream Screensaver for Kodi — repository</title>
+<meta name="description" content="Play your infinidream.ai dreams full-screen as a Kodi screensaver. Kodi 21 add-on + repository, ready to install.">
+<meta property="og:title" content="Infinidream Screensaver for Kodi">
+<meta property="og:description" content="Play your infinidream.ai dreams full-screen as a Kodi screensaver.">
+<meta property="og:image" content="https://bpawnzz.github.io/kodi-screensaver-infinidream/img/dream-1.jpg">
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; background: #0d0f14; color: #e6e8ee;
-         font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 24px 64px; }
-  h1 { font-size: 1.9rem; margin: 0 0 .25rem; }
-  p.lead { color: #9aa3b2; margin-top: 0; }
-  h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid #232733; padding-bottom: .35rem; }
-  a { color: #7cc4ff; }
-  code, .url { background: #161a22; border: 1px solid #232733; border-radius: 6px;
-               padding: 2px 6px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
-  ol li { margin: .35rem 0; }
-  .card { background: #12161e; border: 1px solid #232733; border-radius: 10px; padding: 16px 20px; margin-top: 14px; }
-  table { border-collapse: collapse; width: 100%; margin-top: 10px; }
-  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #232733; }
-  footer { margin-top: 40px; color: #7a8394; font-size: .9rem; }
+  :root { color-scheme: dark; --bg:#090b10; --panel:#11151d; --line:#232937; --text:#e8ebf2; --muted:#96a0b3; --accent:#8fd0ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero { position:relative; overflow:hidden; border-bottom:1px solid var(--line); }
+  header.hero .bg { position:absolute; inset:0;
+    background: url("img/dream-1.jpg") center/cover no-repeat; opacity:.38;
+    filter: saturate(1.15); }
+  header.hero .veil { position:absolute; inset:0;
+    background: radial-gradient(120% 100% at 20% 0%, rgba(9,11,16,.25), rgba(9,11,16,.92) 70%); }
+  header.hero .inner { position:relative; padding: 84px 0 56px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height:1.08; margin:0 0 .5rem;
+       letter-spacing:-.02em; }
+  .lead { color:#c6cedb; font-size:1.08rem; max-width: 640px; margin:0 0 26px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .btn { display:inline-block; padding:11px 18px; border-radius:9px; font-weight:600;
+         text-decoration:none; border:1px solid var(--line); color:var(--text);
+         background: rgba(17,21,29,.85); }
+  .btn.primary { background: linear-gradient(135deg,#2a6fdb,#7a4de0); border-color: transparent; color:#fff; }
+  .meta { color:var(--muted); font-size:.9rem; margin-top:18px; }
+
+  section { padding: 46px 0 0; }
+  h2 { font-size:1.3rem; margin:0 0 .7rem; letter-spacing:-.01em; }
+  p.sub { color:var(--muted); margin:.2rem 0 1.2rem; }
+
+  .gallery { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .gallery figure { margin:0; position:relative; border-radius:12px; overflow:hidden;
+                    border:1px solid var(--line); background:#000; }
+  .gallery img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+  .gallery figcaption { position:absolute; left:0; right:0; bottom:0; padding:22px 12px 8px;
+                        font-size:.82rem; color:#dfe5f0;
+                        background:linear-gradient(180deg, transparent, rgba(0,0,0,.72)); }
+
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+          padding:18px 22px; margin-top:14px; }
+  .grid2 { display:grid; grid-template-columns:1.15fr .85fr; gap:22px; align-items:start; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns:1fr; } .gallery { grid-template-columns:1fr; } }
+
+  ol li { margin:.4rem 0; }
+  code { background:#0b0f16; border:1px solid var(--line); border-radius:6px;
+         padding:1px 6px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.9em; }
+  table { border-collapse:collapse; width:100%; margin-top:8px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:.86rem; }
+  footer { margin:46px 0 0; padding:22px 0 40px; border-top:1px solid var(--line);
+           color:var(--muted); font-size:.88rem; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Infinidream Screensaver for Kodi</h1>
-  <p class="lead">A Kodi 21 screensaver that plays your <a href="https://infinidream.ai">infinidream.ai</a>
-  dreams full-screen — the Kodi answer to the e-dream-ai desktop client (successor to Electric Sheep).</p>
 
-  <div class="card">
-    <strong>This page is the Kodi repository.</strong> The file Kodi reads is
-    <a href="addons.xml">addons.xml</a> (md5: <a href="addons.xml.md5">addons.xml.md5</a>).
+<header class="hero">
+  <div class="bg"></div><div class="veil"></div>
+  <div class="wrap inner">
+    <h1>Infinidream Screensaver<br>for Kodi</h1>
+    <p class="lead">Your <a href="https://infinidream.ai">infinidream.ai</a> dream playlist, full-screen as a
+    Kodi screensaver — the Kodi answer to the e-dream-ai desktop client (successor to Electric Sheep).
+    Pure Python, no GPU stack, at home on a Raspberry Pi or LibreELEC.</p>
+    <div class="cta">
+      <a class="btn primary" href="repository.infinidream/repository.infinidream-{{REPO_VERSION}}.zip">Download repository add-on</a>
+      <a class="btn" href="screensaver.infinidream/screensaver.infinidream-{{ADDON_VERSION}}.zip">Add-on zip</a>
+      <a class="btn" href="https://github.com/bpawnzZ/kodi-screensaver-infinidream">GitHub</a>
+    </div>
+    <div class="meta">Add-on version {{ADDON_VERSION}} · repository {{REPO_VERSION}} · GPL-2.0-or-later</div>
   </div>
+</header>
 
-  <h2>Install in Kodi</h2>
-  <ol>
-    <li>Download the repository add-on:
-      <a href="repository.infinidream/repository.infinidream-{{REPO_VERSION}}.zip">repository.infinidream-{{REPO_VERSION}}.zip</a>.</li>
-    <li>In Kodi: <strong>Settings → Add-ons → Install from zip file</strong> → pick that zip.</li>
-    <li>Then <strong>Settings → Add-ons → Install from repository → Infinidream Repository →
-        Screensavers → Infinidream Screensaver → Install</strong>.</li>
-  </ol>
-  <p>Or install the add-on directly:
-    <a href="screensaver.infinidream/screensaver.infinidream-{{ADDON_VERSION}}.zip">screensaver.infinidream-{{ADDON_VERSION}}.zip</a>
-    via <strong>Install from zip file</strong>.</p>
+<main class="wrap">
 
-  <h2>Sign in</h2>
-  <p>Accounts use an emailed 6-digit code (no password). Create an account in Kodi under
-  <strong>Programs → Infinidream Screensaver → Create account</strong> (or at
-  <a href="https://alpha.infinidream.ai">alpha.infinidream.ai</a>), then use
-  <strong>Programs → Infinidream Screensaver → Sign in</strong> with your email and the code.
-  Finally set <strong>Settings → Interface → Screensaver → Screensaver mode → Infinidream Screensaver</strong>.</p>
+  <section>
+    <h2>Dreams on your TV</h2>
+    <p class="sub">Real frames from a synced playlist (“Generation 248: Wanderlust”, Electric Sheep) —
+    cached locally, ordered by keyframe chain, looping until you press a key.</p>
+    <div class="gallery">
+      <figure><img src="img/dream-1.jpg" alt="Infinidream dream: amber glass sphere with prismatic reflections" loading="lazy">
+        <figcaption>Electric Sheep · Generation 248 · 900 frames @ 30 fps</figcaption></figure>
+      <figure><img src="img/dream-2.jpg" alt="Infinidream dream: violet neon orb with concentric rings" loading="lazy">
+        <figcaption>Cached locally · plays offline</figcaption></figure>
+      <figure><img src="img/dream-3.jpg" alt="Infinidream dream: eclipse light over a teal haze" loading="lazy">
+        <figcaption>Full-screen via Kodi's own player</figcaption></figure>
+      <figure><img src="img/dream-4.jpg" alt="Infinidream dream: dark radial glass pinwheel" loading="lazy">
+        <figcaption>Keyframe-chained order · any remote key wakes</figcaption></figure>
+    </div>
+  </section>
 
-  <h2>Files</h2>
-  <table>
-    <tr><th>Add-on</th><th>Version</th><th>Zip</th></tr>
-    <tr><td>screensaver.infinidream</td><td>{{ADDON_VERSION}}</td>
-        <td><a href="screensaver.infinidream/screensaver.infinidream-{{ADDON_VERSION}}.zip">download</a></td></tr>
-    <tr><td>repository.infinidream</td><td>{{REPO_VERSION}}</td>
-        <td><a href="repository.infinidream/repository.infinidream-{{REPO_VERSION}}.zip">download</a></td></tr>
-  </table>
+  <section>
+    <div class="grid2">
+      <div>
+        <h2>Install in Kodi</h2>
+        <div class="card">
+          <ol>
+            <li>Download
+              <a href="repository.infinidream/repository.infinidream-{{REPO_VERSION}}.zip">repository.infinidream-{{REPO_VERSION}}.zip</a>
+              and copy it to the box (on LibreELEC: <code>/storage/</code>).</li>
+            <li>In Kodi: <strong>Settings → Add-ons → Install from zip file</strong> → pick the zip.</li>
+            <li>Then <strong>Settings → Add-ons → Install from repository → Infinidream Repository →
+                Screensavers → Infinidream Screensaver → Install</strong>.</li>
+          </ol>
+          <p class="sub" style="margin-bottom:0">Updates arrive automatically under My add-ons.
+          Prefer a single file? Install
+          <a href="screensaver.infinidream/screensaver.infinidream-{{ADDON_VERSION}}.zip">screensaver.infinidream-{{ADDON_VERSION}}.zip</a>
+          directly via <strong>Install from zip file</strong>.</p>
+        </div>
+        <p class="sub" style="margin-top:14px">This URL is also a Kodi source:
+          <code>Settings → File manager → Add source</code> → <code>https://bpawnzz.github.io/kodi-screensaver-infinidream/</code>
+          (the file Kodi reads is <a href="addons.xml">addons.xml</a>, md5 <a href="addons.xml.md5">addons.xml.md5</a>).</p>
+      </div>
+
+      <div>
+        <h2>Sign in</h2>
+        <div class="card">
+          <p style="margin-top:0">Accounts use an emailed <strong>6-digit code</strong> — no password.</p>
+          <ol>
+            <li><strong>Create account</strong> (first time): Kodi
+              <strong>Programs → Infinidream Screensaver → Create account</strong>, or
+              <a href="https://alpha.infinidream.ai">alpha.infinidream.ai</a>. Enter email, first name, last name.</li>
+            <li>Open <strong>Programs → Infinidream Screensaver → Sign in</strong>, enter your email,
+              then the code from the email.</li>
+            <li>Dreams sync automatically. Set
+              <strong>Settings → Interface → Screensaver → Screensaver mode → Infinidream Screensaver</strong>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Files</h2>
+    <div class="card">
+      <table>
+        <tr><th>Add-on</th><th>Version</th><th>Zip</th></tr>
+        <tr><td>screensaver.infinidream</td><td>{{ADDON_VERSION}}</td>
+            <td><a href="screensaver.infinidream/screensaver.infinidream-{{ADDON_VERSION}}.zip">download</a></td></tr>
+        <tr><td>repository.infinidream</td><td>{{REPO_VERSION}}</td>
+            <td><a href="repository.infinidream/repository.infinidream-{{REPO_VERSION}}.zip">download</a></td></tr>
+      </table>
+    </div>
+  </section>
 
   <footer>
     Source: <a href="https://github.com/bpawnzZ/kodi-screensaver-infinidream">github.com/bpawnzZ/kodi-screensaver-infinidream</a> ·
